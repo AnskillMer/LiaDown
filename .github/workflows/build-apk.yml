@@ -1,0 +1,30 @@
+name: Build APK
+
+# APK собирается в облаке GitHub Actions: при пуше в main и по кнопке
+# (Actions → Build APK → Run workflow). Готовый файл — в артефактах (LiaDown-apk).
+# Вся логика — в ci_build.sh.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Исходники
+        uses: actions/checkout@v4
+
+      - name: Сборка APK (ci_build.sh)
+        run: bash ci_build.sh
+
+      - name: Выгрузка APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiaDown-apk
+          path: build/LiaDown.apk
+          if-no-files-found: error
