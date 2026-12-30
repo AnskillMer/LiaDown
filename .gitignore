@@ -1,0 +1,13 @@
+# Сборка и сгенерированные файлы (в CI пересоздаются из исходников)
+build/
+assets/*.bin
+res/
+*.apk
+*.ppm
+
+# Локально установленный Sculta
+tools/sculta/node_modules/
+
+# Мелочи
+.DS_Store
+*.swp
