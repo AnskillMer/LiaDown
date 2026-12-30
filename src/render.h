@@ -26,7 +26,25 @@ struct FrameParams {
     float time = 0;
     bool shadows = true;
     float fogDensity = 0.018f;
-    float sunScale = 1.f;
+    float sunScale = 1.f;       // яркость солнца
+    float ambient = 1.f;        // заполняющий свет неба
+    float farDist = 120.f;      // дальность прорисовки, м
+    float aoStrength = 1.f;     // затенение в углах
+    float emisBoost = 1.f;      // яркость светящихся материалов
+    float specular = 1.f;       // сила бликов
+    float shadowSoft = 1.2f;    // мягкость теней (множитель ядра PCF)
+    float skyTime = 0.f;        // время анимации неба (не замирает в паузе)
+    // постобработка
+    float gamma = 2.2f;
+    float exposure = 1.05f;
+    float brightness = 1.0f;
+    float contrast = 1.05f;
+    float saturation = 1.08f;
+    // небо, стекло, частицы
+    float clouds = 0.8f;        // покрытие облаков 0..1
+    float cloudOct = 4.f;       // число октав шума облаков
+    float glassAlpha = 0.42f;   // прозрачность стекла
+    bool particleShadow = true; // тени от обломков и дыма
     Vec3 shake{0, 0, 0};
 };
 

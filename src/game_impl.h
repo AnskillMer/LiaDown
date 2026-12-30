@@ -3,6 +3,7 @@
 #include "common.h"
 #include "render.h"
 #include "world.h"
+#include "settings.h"
 
 static const float EYE_H = 1.62f; // высота глаз над ногами
 static const float PH = 1.76f;    // рост игрока
@@ -34,8 +35,14 @@ struct GameBase {
         B_RESUME, B_RESTART, B_TOMENU, B_AGAIN,
         B_PAUSE, B_FIRE, B_JUMP,
         B_TOOL0, B_TOOL1, B_TOOL2, B_TOOL3,
-        B_QUAL, B_SHADOWS, B_SENS_DN, B_SENS_UP, B_SOUND, B_SET_CLOSE
+        // экран настроек: вкладки разделов, прокрутка, сброс раздела, закрытие
+        B_TAB0, B_TAB1, B_TAB2, B_TAB3, B_TAB4, B_TAB5,
+        B_SET_UP, B_SET_DOWN, B_SET_RESET, B_SET_CLOSE,
+        B_SB_RESET, // «сброс мира» в паузе песочницы
+        B_PARAM_BASE = 1000 // id параметра i: B_PARAM_BASE + i*2 (+0 — минус/предыдущее, +1 — плюс/следующее)
     };
+    static const int SET_VISIBLE = 7; // видимых строк параметров на экране настроек
+    static constexpr float SET_ROW_H = 58.f;
     struct Target {
         std::string name;
         int x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0;
@@ -54,7 +61,6 @@ struct GameBase {
         float bob = 0.f, stepDist = 0.f, camStep = 0.f;
     };
     struct ViewPose { Vec3 eye, fwd, right; float fov = 1.1f; };
-    struct Settings { int quality = 2; bool sound = true; float sens = 1.0f; };
 
     // ---------------- данные ----------------
     Platform& plat;
@@ -63,9 +69,17 @@ struct GameBase {
     Rng rng;
 
     State state = ST_MENU;
-    int mode = 0; // 0 — песочница, 1 — миссия
-    Settings settings;
+    int mode = 0; // 0 — меню, 1 — миссия, 2 — песочница
+    cfg::Settings settings;
     bool settingsOpen = false;
+
+    // состояние экрана настроек
+    int setTab = 0;        // активный раздел (cfg::Section)
+    float setScroll = 0.f; // прокрутка списка в строках (целевая)
+    float setScrollVis = 0.f; // плавно догоняющая прокрутка
+    int setDragTouch = -1;
+    float setDragY = 0.f, setDragScroll0 = 0.f;
+    int ambState = -1;
 
     int toolModel[4] = {-1, -1, -1, -1};
 
@@ -122,11 +136,21 @@ struct GameBase {
     void loadSettings();
     void saveSettings();
     void applySettings();
-    void play(int sfx, float vol = 1.f, float pitch = 1.f);
+    void play(int sfx, float vol = 1.f, float pitch = 1.f, float pan = 0.f);
+    void vibrate(int ms);
+    void applyPreset(int preset);
+    void adjustParam(int idx, int dir);
+    void formatParam(const cfg::ParamDef& d, float v, char* out, size_t n) const;
+    int setSectionCount() const;
+    float setMaxScroll() const;
+    int pauseCount() const;
+    float toolCooldown(int t) const;
 
     void updateTargets();
     void addScoreFor(const CarveStat& st);
     CarveStat carve(Vec3 centerVox, float radiusVox, float jitter, int maxDebris, float power, bool chain);
+    // Обрушение: воксели над полостью, потерявшие опору, падают обломками.
+    void collapseCheck(Vec3 centerVox, float radiusVox);
     void spawnDebris(const std::vector<DestroyedVoxel>& vox, Vec3 centerVox, float power);
     void spawnSmoke(Vec3 pos, int count, float spread, float up, float sizeMin, float sizeMax, float life, float shade);
     void spawnSparks(Vec3 pos, int count, float power);
@@ -163,7 +187,18 @@ struct GameBase {
     Rect menuRect(int i) const;
     Rect pauseRect(int i) const;
     Rect resultRect(int i) const;
-    Rect settingsRect(int i) const;
+    // геометрия экрана настроек
+    Rect setPanel() const;
+    Rect setTabRect(int i) const;
+    Rect setRowRect(int slot) const;
+    Rect setMinusRect(int slot) const;
+    Rect setValueRect(int slot) const;
+    Rect setPlusRect(int slot) const;
+    Rect setListRect() const;
+    Rect setScrollUpRect() const;
+    Rect setScrollDownRect() const;
+    Rect setResetRect() const;
+    Rect setCloseRect() const;
     Rect toolPill(int i) const;
     Vec2 fireBtnPos() const;
     Vec2 jumpBtnPos() const;
