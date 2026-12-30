@@ -15,9 +15,11 @@ TARBALL_SHA256="${LIADOWN_TARBALL_SHA256:-4c892291e2f316d862741f84a19f19b940b621
 if [ ! -f src/main.cpp ]; then
     echo "=== [1/5] Импорт исходников из архива"
     TMP="$(mktemp -d)"
-    curl -fsSL -A "curl/8" -o "$TMP/src.tar.gz" "$TARBALL_URL"
-    echo "$TARBALL_SHA256  $TMP/src.tar.gz" | sha256sum -c -
-    tar -xzf "$TMP/src.tar.gz" -C "$TMP"
+    ARCH="$(mktemp)"
+    curl -fsSL -A "curl/8" -o "$ARCH" "$TARBALL_URL"
+    echo "$TARBALL_SHA256  $ARCH" | sha256sum -c -
+    tar -xzf "$ARCH" -C "$TMP"
+    rm -f "$ARCH"
     # .github/workflows не трогаем: workflow-файлы меняет только пользователь
     ( cd "$TMP" && tar --exclude='./.github/workflows' --exclude='./.github/workflows/*' -cf - . ) | tar -xf - -C .
     rm -rf "$TMP"
