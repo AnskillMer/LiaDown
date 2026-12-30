@@ -1,0 +1,9 @@
+# LiaDown · Фонарь (0.5 × 0.5 × 2.5 м, основание z=0). Вокселизация: 0.125 м.
+base = box(0.5, 0.5, 0.14) | bevel(all, 0.03, segs=1) | align(z, center, 0.07) | mat("concrete", color=(0.52, 0.52, 0.50), roughness=0.8)
+collar = box(0.24, 0.24, 0.14) | align(z, center, 0.20) | mat("iron", color=(0.12, 0.13, 0.15), metallic=0.7, roughness=0.5)
+pole = box(0.13, 0.13, 2.10) | align(z, center, 1.30) | mat("steel_dark", color=(0.24, 0.25, 0.28), metallic=0.7, roughness=0.45)
+arm = box(0.5, 0.13, 0.12) | align(z, center, 2.33) | mat("steel_dark", color=(0.24, 0.25, 0.28), metallic=0.7, roughness=0.45)
+hood = box(0.5, 0.36, 0.10) | bevel(all, 0.03, segs=1) | align(z, center, 2.45) | mat("iron", color=(0.12, 0.13, 0.15), metallic=0.7, roughness=0.5)
+bulb = box(0.42, 0.28, 0.12) | align(z, center, 2.34) | mat("lamp", color=(1.0, 0.92, 0.68), emissive=(1.0, 0.88, 0.60), roughness=0.4)
+plaque = box(0.16, 0.06, 0.22) | move(0, 0.075, 1.10) | mat("yellow", color=(0.95, 0.72, 0.12), roughness=0.5)
+lamp = base | add(collar) | add(pole) | add(arm) | add(hood) | add(bulb) | add(plaque)

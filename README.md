@@ -83,24 +83,8 @@ adb install -r build/LiaDown.apk
 
 Скрипт сам компилирует `libliadown.so` для каждого ABI (`-O2 -static-libstdc++ -Wl,-z,max-page-size=16384`),
 линкует ресурсы и ассеты через `aapt2`, упаковывает `.so` без сжатия, выравнивает `zipalign -P 16 4`
-и подписывает отладочным ключом `build/keystore/debug.keystore`. Случайный пароль ключа
-генерируется при первой сборке в `build/keystore/keystore.pass` и в вывод не попадает.
-Ключ лежит вне `build/android`, поэтому переживает чистые сборки — подпись не меняется.
-
-### Сборка в облаке (GitHub Actions)
-
-Собирать локально не обязательно: APK собирается в GitHub Actions на `ubuntu-latest`.
-
-1. Workflow `.github/workflows/build-apk.yml` запускается при каждом пуше в `main`
-   и вручную: **Actions → Build APK → Run workflow**.
-2. Готовый файл лежит в артефактах запуска: **Actions → Build APK → последний запуск → Artifacts → `LiaDown-apk.zip`**.
-3. Шаги сборки выполняет `ci_build.sh`: ставит недостающие NDK 28.2.13676358, `build-tools;36.0.0`,
-   `platforms;android-35`, Pillow и шрифт DejaVu; генерирует модели/пропсы из `scripts/models/*.sculta`
-   через `sculta-3d`, упаковывает `assets/models.bin` и `assets/props.bin`, делает шрифт и иконку,
-   затем запускает `build_apk.sh`. Ключ подписи кэшируется (`actions/cache`, `build/keystore`),
-   поэтому все облачные сборки имеют одинаковую подпись.
-4. В репозитории нет бинарников и сгенерированных файлов — только текстовые исходники
-   (см. `.gitignore`); всё остальное пересоздаётся в CI.
+и подписывает отладочным ключом `build/android/debug.keystore`. Случайный пароль ключа
+генерируется при сборке в `build/android/keystore.pass` и в вывод не попадает.
 
 ## Пересборка ассетов через Sculta
 

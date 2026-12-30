@@ -1,0 +1,10 @@
+# LiaDown · Кувалда (вид от первого лица). Рукоять и боёк направлены вдоль +X, верх — +Z.
+handle = cyl(0.021, 0.80, segs=18, axis=x) | align(x, min, 0.0) | mat("wood", color=(0.58, 0.38, 0.20), roughness=0.72)
+grip = cyl(0.027, 0.26, segs=18, axis=x) | align(x, min, 0.030) | mat("rubber", color=(0.055, 0.06, 0.07), roughness=0.92)
+pommel = cyl(0.032, 0.034, segs=18, axis=x) | align(x, min, 0.0) | mat("iron", color=(0.26, 0.28, 0.32), metallic=0.8, roughness=0.42)
+grip_band = cyl(0.029, 0.022, segs=18, axis=x) | align(x, min, 0.20) | mat("accent", color=(1.0, 0.40, 0.07), roughness=0.5)
+collar = box(0.036, 0.072, 0.072) | bevel(all, 0.008, segs=1) | align(x, center, 0.643) | mat("iron", color=(0.24, 0.26, 0.30), metallic=0.8, roughness=0.45)
+head = box(0.158, 0.106, 0.106) | bevel(all, 0.016, segs=2) | align(x, center, 0.745) | mat("steel", color=(0.50, 0.53, 0.58), metallic=0.85, roughness=0.32)
+ring = box(0.026, 0.111, 0.111) | bevel(all, 0.006, segs=1) | align(x, center, 0.676) | mat("accent", color=(1.0, 0.40, 0.07), roughness=0.5)
+face = box(0.022, 0.092, 0.092) | bevel(all, 0.004, segs=1) | align(x, max, 0.834) | mat("face", color=(0.74, 0.76, 0.80), metallic=0.9, roughness=0.22)
+hammer = handle | add(grip) | add(pommel) | add(grip_band) | add(collar) | add(head) | add(ring) | add(face)
